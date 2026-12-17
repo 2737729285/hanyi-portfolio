@@ -123,7 +123,10 @@
         const otherLabel = otherToggle?.querySelector('span');
         otherProject.classList.remove('is-expanded', 'is-pinned');
         otherProject.setAttribute('aria-expanded', 'false');
-        if (otherToggle) otherToggle.setAttribute('aria-expanded', 'false');
+        if (otherToggle) {
+          otherToggle.setAttribute('aria-expanded', 'false');
+          otherToggle.setAttribute('aria-label', otherToggle.getAttribute('aria-label').replace(/^收起/, '展开'));
+        }
         if (otherLabel) otherLabel.textContent = 'OPEN CASE / 展开案例';
       });
     }
@@ -131,7 +134,10 @@
     project.classList.toggle('is-expanded', expanded);
     project.classList.toggle('is-pinned', expanded && pinned);
     project.setAttribute('aria-expanded', String(expanded));
-    if (toggle) toggle.setAttribute('aria-expanded', String(expanded));
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.setAttribute('aria-label', toggle.getAttribute('aria-label').replace(/^(展开|收起)/, expanded ? '收起' : '展开'));
+    }
     if (label) label.textContent = expanded ? 'CLOSE CASE / 收起案例' : 'OPEN CASE / 展开案例';
   };
 
@@ -140,14 +146,16 @@
     if (!toggle) return;
 
     project.addEventListener('mouseenter', () => {
-      if (canHover.matches) setProjectFold(project, true, false);
+      if (canHover.matches) setProjectFold(project, true, project.classList.contains('is-pinned'));
     });
 
     project.addEventListener('mouseleave', () => {
       if (canHover.matches && !project.classList.contains('is-pinned')) setProjectFold(project, false, false);
     });
 
-    project.addEventListener('focusin', () => setProjectFold(project, true, false));
+    project.addEventListener('focusin', (event) => {
+      if (event.target !== toggle) setProjectFold(project, true, project.classList.contains('is-pinned'));
+    });
     project.addEventListener('focusout', (event) => {
       if (!project.contains(event.relatedTarget) && !project.classList.contains('is-pinned')) {
         setProjectFold(project, false, false);
@@ -181,6 +189,7 @@
   let routeIsChanging = false;
 
   const routeForHash = (hash) => {
+    if (hash === '#yaoying') return { view: 'projects', scrollTarget: 'yaoying' };
     if (hash === '#about' || hash === '#profile') return { view: 'profile', scrollTarget: 'about' };
     if (['#projects', '#audio', '#creator-account', '#contact'].includes(hash)) {
       return { view: 'projects', scrollTarget: hash.slice(1) };
@@ -191,6 +200,9 @@
   const applyView = (view, scrollTarget, scrollBehavior = 'auto') => {
     body.classList.remove('view-home', 'view-projects', 'view-profile');
     body.classList.add(`view-${view}`);
+
+    if (view !== 'home') heroVideo?.pause();
+    else if (heroVideo?.dataset.loaded === 'true') heroVideo.play().catch(() => {});
 
     const destination = document.getElementById(scrollTarget || (view === 'profile' ? 'about' : view));
     if (destination) destination.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
@@ -213,7 +225,7 @@
     routeIsChanging = true;
     body.classList.add('is-transitioning');
     if (viewTransitionLabel) {
-      viewTransitionLabel.textContent = view === 'profile' ? 'PERSONAL PROFILE / 个人履历' : view === 'projects' ? 'SELECTED PROJECTS / 项目作品' : 'HAN YI / PORTFOLIO';
+      viewTransitionLabel.textContent = view === 'profile' ? 'PERSONAL PROFILE / 个人履历' : view === 'projects' ? 'SELECTED PROJECTS / 项目作品' : 'HANYI / PORTFOLIO';
     }
 
     if (!reducedMotion && viewTransition) {
@@ -249,6 +261,7 @@
     });
   });
 
+  window.history.scrollRestoration = 'manual';
   const initialRoute = routeForHash(window.location.hash);
   applyView(initialRoute.view, initialRoute.scrollTarget, 'auto');
 
@@ -261,6 +274,77 @@
   const modalVideo = modal.querySelector('video');
   const modalTitle = modal.querySelector('h2');
   const modalLoading = modal.querySelector('.modal-loading');
+  const preview = document.querySelector('[data-preview]');
+  const feature = preview.closest('[data-project-fold]');
+  const filmButton = preview.closest('[data-video]');
+  let overFeature = false;
+
+  const stopPreview = () => {
+    preview.classList.remove('is-playing');
+    preview.pause();
+    if (preview.readyState && preview.currentTime) preview.currentTime = 0;
+  };
+
+  const loadPreview = () => {
+    if (preview.hasAttribute('src')) return;
+    preview.preload = 'auto';
+    preview.src = preview.dataset.preview;
+  };
+
+  const syncPreview = () => {
+    const focused = feature.matches(':focus-visible') || filmButton.matches(':focus-visible');
+    if (document.hidden || modal.open || !body.classList.contains('view-projects') ||
+        !feature.classList.contains('is-expanded') || !(overFeature || focused)) {
+      stopPreview();
+      return;
+    }
+    loadPreview();
+    preview.muted = true;
+    if (preview.paused) preview.play().catch(() => {
+      if (preview.paused) preview.classList.remove('is-playing');
+    });
+  };
+  preview.addEventListener('playing', () => {
+    if (!preview.paused) preview.classList.add('is-playing');
+  });
+  preview.addEventListener('error', stopPreview);
+  feature.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'touch') return;
+    overFeature = true;
+    setProjectFold(feature, true, feature.classList.contains('is-pinned'));
+    syncPreview();
+  });
+  feature.addEventListener('pointerleave', () => {
+    overFeature = false;
+    syncPreview();
+  });
+  feature.addEventListener('focusin', syncPreview);
+  feature.addEventListener('focusout', () => queueMicrotask(syncPreview));
+  feature.querySelector('.project-fold-toggle').addEventListener('click', syncPreview);
+  feature.addEventListener('click', (event) => {
+    if (!event.target.closest('button, a, aside') && !window.getSelection()?.toString()) filmButton.click();
+  });
+  feature.addEventListener('keydown', (event) => {
+    if (event.target === feature && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      filmButton.click();
+    }
+  });
+  document.addEventListener('visibilitychange', syncPreview);
+  window.addEventListener('pagehide', stopPreview);
+  if (canHover.matches && !navigator.connection?.saveData) {
+    const preparePreview = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      loadPreview();
+      preparePreview.disconnect();
+    }, { rootMargin: '400px' });
+    preparePreview.observe(feature);
+  }
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) syncPreview();
+    else stopPreview();
+  }).observe(feature);
+
   const closeModal = () => {
     modalVideo.pause();
     modalVideo.removeAttribute('src');
@@ -282,6 +366,9 @@
 
   document.querySelectorAll('[data-video]').forEach((button) => {
     button.addEventListener('click', () => {
+      stopPreview();
+      document.querySelectorAll('audio').forEach((audio) => audio.pause());
+      modal.classList.toggle('is-widescreen', button === filmButton);
       modalTitle.textContent = button.dataset.title || '作品预览';
       modal.classList.remove('has-error');
       modal.classList.add('is-loading');
@@ -314,7 +401,7 @@
 
   document.addEventListener('visibilitychange', () => {
     if (!heroVideo || heroVideo.dataset.loaded !== 'true') return;
-    if (document.hidden) heroVideo.pause();
+    if (document.hidden || !body.classList.contains('view-home')) heroVideo.pause();
     else heroVideo.play().catch(() => {});
   });
 })();
