@@ -309,7 +309,15 @@
       if (preview.readyState && preview.currentTime) preview.currentTime = 0;
     };
 
-    modal.addEventListener('openfilm', stopPreview);
+    modal.addEventListener('openfilm', () => {
+      overFeature = false;
+      stopPreview();
+    });
+    modal.addEventListener('close', () => {
+      if (!feature.matches(':hover') && !feature.classList.contains('is-pinned')) {
+        setProjectFold(feature, false);
+      }
+    });
 
     const loadPreview = () => {
       if (preview.hasAttribute('src')) return;
@@ -318,9 +326,8 @@
     };
 
     const syncPreview = () => {
-      const focused = feature.matches(':focus-visible') || filmButton.matches(':focus-visible');
       if (!visible || document.hidden || modal.open || !body.classList.contains('view-projects') ||
-          !feature.classList.contains('is-expanded') || !(overFeature || focused)) {
+          !feature.classList.contains('is-expanded') || !overFeature) {
         stopPreview();
         return;
       }
@@ -344,8 +351,6 @@
       overFeature = false;
       syncPreview();
     });
-    feature.addEventListener('focusin', syncPreview);
-    feature.addEventListener('focusout', () => queueMicrotask(syncPreview));
     feature.querySelector('.project-fold-toggle').addEventListener('click', syncPreview);
     feature.addEventListener('click', (event) => {
       if (!event.target.closest('button, a, aside') && !window.getSelection()?.toString()) filmButton.click();
