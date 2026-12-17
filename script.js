@@ -109,6 +109,29 @@
 
   document.querySelectorAll('.reveal, .title-reveal').forEach((element) => revealObserver.observe(element));
 
+  // Only enable a film once its cover, preview and full release are supplied.
+  const films = [...document.querySelectorAll('[data-film]')];
+  films.filter(film => film.classList.contains('film-slot')).forEach(film => {
+    const { title, cover, previewSrc, filmSrc } = film.dataset;
+    if (!cover || !previewSrc || !filmSrc) return;
+    const media = document.querySelector('#film-media').content.cloneNode(true);
+    const button = media.querySelector('.featured-video-trigger');
+    button.dataset.video = filmSrc;
+    button.dataset.title = title;
+    button.setAttribute('aria-label', '播放' + title + '正片');
+    media.querySelector('img').src = cover;
+    media.querySelector('video').dataset.preview = previewSrc;
+    media.querySelector('.project-fold-toggle').setAttribute('aria-label', '展开' + title + '案例');
+    film.style.setProperty('--project-peek-image', 'url("' + cover + '")');
+    film.classList.replace('film-slot', 'project-fold');
+    film.classList.add('featured-archive', 'film-release');
+    film.dataset.projectFold = '';
+    film.dataset.project = '';
+    film.tabIndex = 0;
+    film.setAttribute('aria-expanded', 'false');
+    film.append(media);
+  });
+
   const projectFolds = [...document.querySelectorAll('[data-project-fold]')];
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
 
@@ -189,7 +212,7 @@
   let routeIsChanging = false;
 
   const routeForHash = (hash) => {
-    if (hash === '#yaoying') return { view: 'projects', scrollTarget: 'yaoying' };
+    if (films.some(film => film.id === hash.slice(1))) return { view: 'projects', scrollTarget: hash.slice(1) };
     if (hash === '#about' || hash === '#profile') return { view: 'profile', scrollTarget: 'about' };
     if (['#projects', '#audio', '#creator-account', '#contact'].includes(hash)) {
       return { view: 'projects', scrollTarget: hash.slice(1) };
@@ -274,76 +297,80 @@
   const modalVideo = modal.querySelector('video');
   const modalTitle = modal.querySelector('h2');
   const modalLoading = modal.querySelector('.modal-loading');
-  const preview = document.querySelector('[data-preview]');
-  const feature = preview.closest('[data-project-fold]');
-  const filmButton = preview.closest('[data-video]');
-  let overFeature = false;
+  document.querySelectorAll('video[data-preview]').forEach((preview) => {
+    const feature = preview.closest('[data-project-fold]');
+    const filmButton = preview.closest('[data-video]');
+    let overFeature = false;
+    let visible = false;
 
-  const stopPreview = () => {
-    preview.classList.remove('is-playing');
-    preview.pause();
-    if (preview.readyState && preview.currentTime) preview.currentTime = 0;
-  };
+    const stopPreview = () => {
+      preview.classList.remove('is-playing');
+      preview.pause();
+      if (preview.readyState && preview.currentTime) preview.currentTime = 0;
+    };
 
-  const loadPreview = () => {
-    if (preview.hasAttribute('src')) return;
-    preview.preload = 'auto';
-    preview.src = preview.dataset.preview;
-  };
+    modal.addEventListener('openfilm', stopPreview);
 
-  const syncPreview = () => {
-    const focused = feature.matches(':focus-visible') || filmButton.matches(':focus-visible');
-    if (document.hidden || modal.open || !body.classList.contains('view-projects') ||
-        !feature.classList.contains('is-expanded') || !(overFeature || focused)) {
-      stopPreview();
-      return;
-    }
-    loadPreview();
-    preview.muted = true;
-    if (preview.paused) preview.play().catch(() => {
-      if (preview.paused) preview.classList.remove('is-playing');
-    });
-  };
-  preview.addEventListener('playing', () => {
-    if (!preview.paused) preview.classList.add('is-playing');
-  });
-  preview.addEventListener('error', stopPreview);
-  feature.addEventListener('pointerenter', (event) => {
-    if (event.pointerType === 'touch') return;
-    overFeature = true;
-    setProjectFold(feature, true, feature.classList.contains('is-pinned'));
-    syncPreview();
-  });
-  feature.addEventListener('pointerleave', () => {
-    overFeature = false;
-    syncPreview();
-  });
-  feature.addEventListener('focusin', syncPreview);
-  feature.addEventListener('focusout', () => queueMicrotask(syncPreview));
-  feature.querySelector('.project-fold-toggle').addEventListener('click', syncPreview);
-  feature.addEventListener('click', (event) => {
-    if (!event.target.closest('button, a, aside') && !window.getSelection()?.toString()) filmButton.click();
-  });
-  feature.addEventListener('keydown', (event) => {
-    if (event.target === feature && (event.key === 'Enter' || event.key === ' ')) {
-      event.preventDefault();
-      filmButton.click();
-    }
-  });
-  document.addEventListener('visibilitychange', syncPreview);
-  window.addEventListener('pagehide', stopPreview);
-  if (canHover.matches && !navigator.connection?.saveData) {
-    const preparePreview = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+    const loadPreview = () => {
+      if (preview.hasAttribute('src')) return;
+      preview.preload = 'auto';
+      preview.src = preview.dataset.preview;
+    };
+
+    const syncPreview = () => {
+      const focused = feature.matches(':focus-visible') || filmButton.matches(':focus-visible');
+      if (!visible || document.hidden || modal.open || !body.classList.contains('view-projects') ||
+          !feature.classList.contains('is-expanded') || !(overFeature || focused)) {
+        stopPreview();
+        return;
+      }
       loadPreview();
-      preparePreview.disconnect();
-    }, { rootMargin: '400px' });
-    preparePreview.observe(feature);
-  }
-  new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) syncPreview();
-    else stopPreview();
-  }).observe(feature);
+      preview.muted = true;
+      if (preview.paused) preview.play().catch(() => {
+        if (preview.paused) preview.classList.remove('is-playing');
+      });
+    };
+    preview.addEventListener('playing', () => {
+      if (!preview.paused) preview.classList.add('is-playing');
+    });
+    preview.addEventListener('error', stopPreview);
+    feature.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch') return;
+      overFeature = true;
+      setProjectFold(feature, true, feature.classList.contains('is-pinned'));
+      syncPreview();
+    });
+    feature.addEventListener('pointerleave', () => {
+      overFeature = false;
+      syncPreview();
+    });
+    feature.addEventListener('focusin', syncPreview);
+    feature.addEventListener('focusout', () => queueMicrotask(syncPreview));
+    feature.querySelector('.project-fold-toggle').addEventListener('click', syncPreview);
+    feature.addEventListener('click', (event) => {
+      if (!event.target.closest('button, a, aside') && !window.getSelection()?.toString()) filmButton.click();
+    });
+    feature.addEventListener('keydown', (event) => {
+      if (event.target === feature && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        filmButton.click();
+      }
+    });
+    document.addEventListener('visibilitychange', syncPreview);
+    window.addEventListener('pagehide', stopPreview);
+    if (feature.id === 'yaoying' && canHover.matches && !navigator.connection?.saveData) {
+      const preparePreview = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        loadPreview();
+        preparePreview.disconnect();
+      }, { rootMargin: '400px' });
+      preparePreview.observe(feature);
+    }
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPreview();
+    }).observe(feature);
+  });
 
   const closeModal = () => {
     modalVideo.pause();
@@ -366,9 +393,9 @@
 
   document.querySelectorAll('[data-video]').forEach((button) => {
     button.addEventListener('click', () => {
-      stopPreview();
+      modal.dispatchEvent(new Event('openfilm'));
       document.querySelectorAll('audio').forEach((audio) => audio.pause());
-      modal.classList.toggle('is-widescreen', button === filmButton);
+      modal.classList.toggle('is-widescreen', !!button.closest('#yaoying'));
       modalTitle.textContent = button.dataset.title || '作品预览';
       modal.classList.remove('has-error');
       modal.classList.add('is-loading');
