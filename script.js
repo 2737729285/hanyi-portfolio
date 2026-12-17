@@ -1,6 +1,6 @@
 (() => {
   const body = document.body;
-  const header = document.querySelector('[data-header]');
+  const saveData = navigator.connection?.saveData;
   const progress = document.querySelector('.scroll-progress span');
   const menuButton = document.querySelector('.menu-toggle');
   const navigation = document.querySelector('.site-nav');
@@ -9,7 +9,7 @@
   let ticking = false;
 
   const loadHeroVideo = () => {
-    if (!heroVideo || heroVideo.dataset.loaded === 'true') return;
+    if (saveData || reducedMotion || !heroVideo || heroVideo.dataset.loaded === 'true') return;
 
     const source = heroVideo.querySelector('source[data-src]');
     if (!source) return;
@@ -99,7 +99,7 @@
         revealObserver.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+  }, { threshold: 0.01, rootMargin: '0px 0px -5% 0px' });
 
   document.querySelectorAll('h1, h2, h3, h4').forEach((heading) => {
     if (!heading.classList.contains('reveal') && !heading.closest('.reveal')) {
@@ -116,9 +116,11 @@
     if (!cover || !previewSrc || !filmSrc) return;
     const media = document.querySelector('#film-media').content.cloneNode(true);
     const button = media.querySelector('.featured-video-trigger');
+    const label = film.hasAttribute('data-clip') ? '演示片段' : '正片';
+    button.querySelector('.featured-play-label b').textContent = '播放' + label + '　' + film.dataset.duration;
     button.dataset.video = filmSrc;
     button.dataset.title = title;
-    button.setAttribute('aria-label', '播放' + title + '正片');
+    button.setAttribute('aria-label', '播放' + title + (film.hasAttribute('data-clip') ? '' : '正片'));
     media.querySelector('img').src = cover;
     media.querySelector('video').dataset.preview = previewSrc;
     media.querySelector('.project-fold-toggle').setAttribute('aria-label', '展开' + title + '案例');
@@ -141,7 +143,7 @@
 
     if (expanded) {
       projectFolds.forEach((otherProject) => {
-        if (otherProject === project) return;
+        if (otherProject === project || !otherProject.classList.contains('is-expanded')) return;
         const otherToggle = otherProject.querySelector('.project-fold-toggle');
         const otherLabel = otherToggle?.querySelector('span');
         otherProject.classList.remove('is-expanded', 'is-pinned');
@@ -210,11 +212,12 @@
   const viewTransitionLabel = viewTransition?.querySelector('span');
   const routeTriggers = [...document.querySelectorAll('[data-view-target]')];
   let routeIsChanging = false;
+  let queuedView;
 
   const routeForHash = (hash) => {
     if (films.some(film => film.id === hash.slice(1))) return { view: 'projects', scrollTarget: hash.slice(1) };
     if (hash === '#about' || hash === '#profile') return { view: 'profile', scrollTarget: 'about' };
-    if (['#projects', '#audio', '#creator-account', '#contact'].includes(hash)) {
+    if (['#projects', '#audio', '#creator-account', '#contact', '#liuhe-ai'].includes(hash)) {
       return { view: 'projects', scrollTarget: hash.slice(1) };
     }
     return { view: 'home', scrollTarget: 'home' };
@@ -224,22 +227,29 @@
     body.classList.remove('view-home', 'view-projects', 'view-profile');
     body.classList.add(`view-${view}`);
 
+    if (view !== 'projects') {
+      document.querySelectorAll('audio, video[data-preview]').forEach(item => item.pause());
+      projectFolds.forEach(project => {
+        if (project.classList.contains('is-expanded')) setProjectFold(project, false);
+      });
+    }
     if (view !== 'home') heroVideo?.pause();
     else if (heroVideo?.dataset.loaded === 'true') heroVideo.play().catch(() => {});
 
     const destination = document.getElementById(scrollTarget || (view === 'profile' ? 'about' : view));
+    if (destination?.matches('[data-project-fold]') && !canHover.matches) setProjectFold(destination, true, true);
     if (destination) destination.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
     else window.scrollTo({ top: 0, behavior: scrollBehavior });
   };
 
   const navigateView = async (view, scrollTarget, updateHistory = true) => {
-    if (routeIsChanging) return;
+    if (routeIsChanging) { queuedView = [view, scrollTarget, updateHistory]; return; }
     const currentView = body.classList.contains(`view-${view}`);
 
     if (currentView) {
       applyView(view, scrollTarget, reducedMotion ? 'auto' : 'smooth');
       if (updateHistory) {
-        const nextHash = scrollTarget === 'contact' ? '#contact' : scrollTarget === 'creator-account' ? '#creator-account' : view === 'profile' ? '#about' : view === 'projects' ? '#projects' : '#home';
+        const nextHash = '#' + (scrollTarget || (view === 'profile' ? 'about' : view));
         window.history.pushState({ view }, '', nextHash);
       }
       return;
@@ -253,21 +263,21 @@
 
     if (!reducedMotion && viewTransition) {
       viewTransition.classList.add('is-covering');
-      await wait(620);
+      await wait(320);
     }
 
     applyView(view, scrollTarget, 'auto');
 
     if (updateHistory) {
-      const nextHash = scrollTarget === 'contact' ? '#contact' : scrollTarget === 'creator-account' ? '#creator-account' : view === 'profile' ? '#about' : view === 'projects' ? '#projects' : '#home';
+      const nextHash = '#' + (scrollTarget || (view === 'profile' ? 'about' : view));
       window.history.pushState({ view }, '', nextHash);
     }
 
     if (!reducedMotion && viewTransition) {
-      await wait(90);
+      await wait(36);
       viewTransition.classList.remove('is-covering');
       viewTransition.classList.add('is-revealing');
-      await wait(620);
+      await wait(320);
       viewTransition.classList.add('is-resetting');
       viewTransition.classList.remove('is-revealing');
       window.requestAnimationFrame(() => viewTransition.classList.remove('is-resetting'));
@@ -275,6 +285,11 @@
 
     body.classList.remove('is-transitioning');
     routeIsChanging = false;
+    if (queuedView) {
+      const next = queuedView;
+      queuedView = null;
+      navigateView(...next);
+    }
   };
 
   routeTriggers.forEach((trigger) => {
@@ -302,8 +317,10 @@
     const filmButton = preview.closest('[data-video]');
     let overFeature = false;
     let visible = false;
+    let hoverTimer;
 
     const stopPreview = () => {
+      clearTimeout(hoverTimer);
       preview.classList.remove('is-playing');
       preview.pause();
       if (preview.readyState && preview.currentTime) preview.currentTime = 0;
@@ -340,12 +357,18 @@
     preview.addEventListener('playing', () => {
       if (!preview.paused) preview.classList.add('is-playing');
     });
-    preview.addEventListener('error', stopPreview);
+    preview.addEventListener('error', () => {
+      stopPreview();
+      preview.removeAttribute('src');
+    });
     feature.addEventListener('pointerenter', (event) => {
       if (event.pointerType === 'touch') return;
+      if (modal.open) return;
       overFeature = true;
-      setProjectFold(feature, true, feature.classList.contains('is-pinned'));
-      syncPreview();
+      if (!feature.classList.contains('is-expanded')) setProjectFold(feature, true);
+      // Do not start a download for every row crossed during a scroll.
+      if (preview.hasAttribute('src')) syncPreview();
+      else hoverTimer = setTimeout(syncPreview, 85);
     });
     feature.addEventListener('pointerleave', () => {
       overFeature = false;
@@ -363,7 +386,7 @@
     });
     document.addEventListener('visibilitychange', syncPreview);
     window.addEventListener('pagehide', stopPreview);
-    if (feature.id === 'yaoying' && canHover.matches && !navigator.connection?.saveData) {
+    if (feature.id === 'yaoying' && canHover.matches && !saveData) {
       const preparePreview = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
         loadPreview();
@@ -373,44 +396,83 @@
     }
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      syncPreview();
+      if (!visible || overFeature) syncPreview();
     }).observe(feature);
   });
 
-  const closeModal = () => {
+  const retry = modal.querySelector('.film-retry');
+  const frame = modal.querySelector('.modal-frame');
+  let currentButton;
+  let attempt = 0;
+  let timeout;
+  const stopFilm = () => {
+    attempt++;
+    clearTimeout(timeout);
     modalVideo.pause();
     modalVideo.removeAttribute('src');
     modalVideo.load();
     modal.classList.remove('is-loading', 'has-error');
+    retry.hidden = true;
+  };
+  const closeModal = () => {
+    stopFilm();
+    currentButton = null;
     modal.close();
     body.classList.remove('modal-open');
   };
-
-  modalVideo.addEventListener('canplay', () => {
-    modal.classList.remove('is-loading');
-  });
-
-  modalVideo.addEventListener('error', () => {
+  const showPlayer = () => {
+    clearTimeout(timeout);
+    retry.hidden = true;
+    modal.classList.remove('is-loading', 'has-error');
+  };
+  const showRetry = () => {
+    if (!modal.open || !modalVideo.hasAttribute('src')) return;
+    clearTimeout(timeout);
     modal.classList.remove('is-loading');
     modal.classList.add('has-error');
-    if (modalLoading) modalLoading.textContent = '影片加载失败，请检查网络后重试。';
-  });
+    modalLoading.textContent = '影片加载遇到问题';
+    retry.hidden = false;
+  };
+  modalVideo.addEventListener('canplay', showPlayer);
+  modalVideo.addEventListener('playing', showPlayer);
+  modalVideo.addEventListener('error', showRetry);
 
-  document.querySelectorAll('[data-video]').forEach((button) => {
-    button.addEventListener('click', () => {
-      modal.dispatchEvent(new Event('openfilm'));
-      document.querySelectorAll('audio').forEach((audio) => audio.pause());
-      modal.classList.toggle('is-widescreen', !!button.closest('#yaoying'));
-      modalTitle.textContent = button.dataset.title || '作品预览';
-      modal.classList.remove('has-error');
-      modal.classList.add('is-loading');
-      if (modalLoading) modalLoading.textContent = '正在加载高清影片…';
-      modalVideo.src = button.dataset.video;
-      modal.showModal();
-      body.classList.add('modal-open');
-      modalVideo.load();
-      modalVideo.play().catch(() => {});
+  const playFilm = (button) => {
+    stopFilm();
+    const request = attempt;
+    currentButton = button;
+    modal.dispatchEvent(new Event('openfilm'));
+    document.querySelectorAll('audio').forEach(audio => audio.pause());
+    const project = button.closest('[data-project-fold]');
+    const poster = project?.querySelector('img')?.src;
+    frame.style.setProperty('--poster', poster ? 'url("' + poster + '")' : 'none');
+    modal.classList.toggle('is-widescreen', !!button.closest('#yaoying, #prehistoric'));
+    modalTitle.textContent = button.dataset.title;
+    modal.classList.add('is-loading');
+    modalLoading.textContent = '正在加载影片…';
+    if (!modal.open) modal.showModal();
+    body.classList.add('modal-open');
+    modalVideo.src = button.dataset.video;
+    timeout = setTimeout(showRetry, 22000);
+    modalVideo.play().catch(error => {
+      if (request !== attempt || !modal.open) return;
+      if (error.name === 'NotAllowedError' || error.name === 'AbortError') showPlayer();
+      else showRetry();
     });
+  };
+  retry.addEventListener('click', () => {
+    if (currentButton) playFilm(currentButton);
+  });
+  document.querySelectorAll('[data-video]').forEach(button => {
+    button.addEventListener('click', () => playFilm(button));
+  });
+  window.addEventListener('popstate', () => { if (modal.open) closeModal(); });
+  window.addEventListener('pagehide', () => { if (modal.open) closeModal(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      modalVideo.pause();
+      document.querySelectorAll('audio').forEach(audio => audio.pause());
+    }
   });
   modal.querySelector('.modal-close').addEventListener('click', closeModal);
   modal.addEventListener('click', (event) => {

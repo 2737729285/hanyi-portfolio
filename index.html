@@ -10,8 +10,9 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="images/hero-2026-2560.webp">
   <title>韩易 HANYI</title>
-  <link rel="stylesheet" href="styles.css?v=films2">
-  <script src="script.js?v=films3" defer></script>
+  <link rel="preload" href="images/hero-2026-2560.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css?v=portfolio4">
+  <script src="script.js?v=portfolio4" defer></script>
 </head>
 <body class="view-home">
   <div class="noise" aria-hidden="true"></div>
@@ -111,23 +112,23 @@
         <button class="project-fold-toggle" type="button" aria-label="展开《鹞影》案例" aria-expanded="false"><span>OPEN CASE / 展开案例</span><i aria-hidden="true">↓</i></button>
       </article>
 
-      <article id="prehistoric" class="film-slot reveal" data-film data-title="《史前一万年》"
-        data-cover="" data-preview-src="" data-film-src="">
-        <div class="project-topline"><span>VIDEO 02</span><span>《史前一万年》 <small>6D 影院影片</small></span><span lang="en">6D CINEMA</span></div>
+      <article id="prehistoric" class="film-slot reveal" data-film data-title="《史前一万年》 · 演示片段" data-clip
+        data-cover="images/prehistoric-cover.webp" data-preview-src="prehistoric-preview.mp4" data-film-src="prehistoric-film.mp4" data-duration="01:29" style="--frame: 1440 / 618">
+        <div class="project-topline"><span>VIDEO 02</span><span>《史前一万年》 <small>6D 影院影片 · 演示片段</small></span><span lang="en">6D CINEMA</span></div>
       </article>
 
       <article id="xihun" class="film-slot reveal" data-film data-title="《戏魂》"
-        data-cover="" data-preview-src="" data-film-src="">
+        data-cover="images/xihun-cover.webp" data-preview-src="xihun-preview.mp4" data-film-src="xihun-film.mp4" data-duration="07:27" style="--frame: 16 / 9">
         <div class="project-topline"><span>VIDEO 03</span><span>《戏魂》 <small>非遗文化片</small></span><span lang="en">CULTURAL HERITAGE</span></div>
       </article>
 
-      <article id="coco-camp" class="film-slot reveal" data-film data-title="悦榕庄可可营"
-        data-cover="" data-preview-src="" data-film-src="">
-        <div class="project-topline"><span>VIDEO 04</span><span>悦榕庄可可营 <small>IP 小短片</small></span><span lang="en">BRAND IP SHORT</span></div>
+      <article id="coco-camp" class="film-slot reveal" data-film data-title="悦榕庄可可营 · 柯基可可"
+        data-cover="images/coco-cover.webp" data-preview-src="coco-preview.mp4" data-film-src="coco-film.mp4" data-duration="00:47" style="--frame: 16 / 9">
+        <div class="project-topline"><span>VIDEO 04</span><span>悦榕庄可可营 · 柯基可可 <small>IP 小短片</small></span><span lang="en">BRAND IP SHORT</span></div>
       </article>
 
-      <article id="taiping-qingjiao" class="film-slot reveal" data-film data-title="太平清醮"
-        data-cover="" data-preview-src="" data-film-src="">
+      <article id="taiping-qingjiao" class="film-slot reveal" data-film data-title="香港长洲太平清醮"
+        data-cover="images/taiping-cover.webp" data-preview-src="taiping-preview.mp4" data-film-src="taiping-film.mp4" data-duration="01:44" style="--frame: 16 / 9">
         <div class="project-topline"><span>VIDEO 05</span><span>太平清醮 <small>纪录片</small></span><span lang="en">DOCUMENTARY</span></div>
       </article>
 
@@ -261,82 +262,61 @@
       <div class="resume-sheet">
         <header class="resume-heading reveal">
           <div class="resume-title-row"><span>02</span><div><p>ABOUT</p><h2 id="about-title">个人履历</h2></div></div>
-          <p>盐城师范学院 · 音乐表演本科在读<br>2027 届</p>
+          <p>韩易 HANYI<br>AIGC 内容创意与编导</p>
         </header>
 
-        <p class="resume-lead reveal">我是 <strong>韩易 HANYI</strong>，专注于 <em>AIGC 内容创意与编导</em>。学声乐时，我琢磨在哪里换气。做导演时，我琢磨在哪里切镜。</p>
-
-        <div class="resume-facts reveal" aria-label="个人能力概览">
-          <div><strong>编剧与分镜</strong><span>故事创作 · 剧本改编</span></div>
-          <div><strong>AI 影像</strong><span>角色设定 · 多镜头一致性</span></div>
-          <div><strong>后期剪辑</strong><span>动作衔接 · 叙事节奏</span></div>
-        </div>
-
-        <article class="resume-card reveal">
-          <header class="resume-card-head">
-            <div><h3>创作经历</h3><p>SELECTED EXPERIENCE</p></div>
-          </header>
-
-          <div class="resume-bio">
-            <p>独立完成水墨动画《鹞影》和京剧题材短片《戏魂》的编剧、分镜、AI 影像制作与剪辑。商业项目涵盖 6D 影院影片、品牌 IP 短片和文旅宣传片。</p>
+        <section class="cv-group reveal">
+          <h3>教育背景<small>EDUCATION</small></h3>
+          <div class="cv-content">
+            <header><h4>盐城师范学院</h4><time>2023.09 — 2027.06</time></header>
+            <p>音乐学院（淮剧学院） · 音乐表演专业 · 本科在读 · 2027 届</p>
           </div>
+        </section>
 
-          <section class="resume-section">
-            <h3>工作经历</h3>
-            <div class="resume-practice-list">
-              <article><span>01</span><div><h4>江苏宠映文化科技有限公司</h4>
-                <p class="role-date">AIGC 编导制作　2026.09 — 至今</p>
-                <p>为悦榕庄「柯基可可」系列喜剧短片编写单集剧本、设计分镜和角色，迭代 AI 样片。参与 6D 电影《史前一万年》，负责飞行分镜、地貌与生物生成、连续运镜和剪辑。</p>
-              </div></article>
-              <article><span>02</span><div><h4>江苏省演艺集团</h4>
-                <p class="role-date">AIGC 内容实习生　2026.06 — 2026.09</p>
-                <p>改写苏宁易购 IP 漫剧前 10 集脚本，调整单集节奏和人物对白，完成角色设定与视觉素材制作。独立完成南京六合桂子山石柱林宣传片。</p>
-              </div></article>
-            </div>
-          </section>
+        <section class="cv-group">
+          <h3 class="reveal">项目履历<small>PROJECT EXPERIENCE</small></h3>
+          <div class="cv-content">
+            <article class="reveal">
+              <header><h4>江苏宠映文化科技有限公司</h4><time>2026.09 — 至今</time></header>
+              <p class="cv-role">AIGC 编导制作</p>
+              <dl>
+                <div><dt><a href="#coco-camp" data-view-target="projects" data-scroll-target="coco-camp">悦榕庄可可营 ↗</a></dt><dd>为「柯基可可」系列喜剧短片编写单集剧本，设计分镜和角色，根据反馈迭代 AI 样片。</dd></div>
+                <div><dt><a href="#prehistoric" data-view-target="projects" data-scroll-target="prehistoric">《史前一万年》 ↗</a></dt><dd>参与 6D 动感影院片源升级，设计第一人称飞行分镜，生成史前地貌与生物素材，衔接连续运镜并完成剪辑。</dd></div>
+                <div><dt>城市宣传片</dt><dd>负责创意策划、分镜设计与后期剪辑。</dd></div>
+                <div><dt>南京六合招商宣传片</dt><dd>围绕六合区现代服务业的招商需求，重新梳理宣传片方案与脚本。</dd></div>
+                <div><dt><a href="#taiping-qingjiao" data-view-target="projects" data-scroll-target="taiping-qingjiao">长洲太平清醮 ↗</a></dt><dd>负责香港长洲太平清醮纪录片中民俗段落的分镜设计与 AI 镜头生成。</dd></div>
+                <div><dt>小程序视觉设计</dt><dd>协助梳理客户需求与交互流程，制作 IP 角色、场景地图及界面动画素材。</dd></div>
+              </dl>
+            </article>
+            <article class="reveal">
+              <header><h4>江苏省演艺集团</h4><time>2026.06 — 2026.09</time></header>
+              <p class="cv-role">江苏演艺艺术发展有限责任公司 · AIGC 内容实习生</p>
+              <dl>
+                <div><dt>苏宁易购 IP 漫剧</dt><dd>改写前 10 集脚本，调整单集节奏和人物对白，完成角色设定与 AI 视觉素材制作。</dd></div>
+                <div><dt><a href="#liuhe-ai" data-view-target="projects" data-scroll-target="liuhe-ai">桂子山石柱林 ↗</a></dt><dd>独立完成南京六合桂子山石柱林宣传片，负责动作创意、AI 镜头生成与剪辑。</dd></div>
+              </dl>
+            </article>
+            <article class="reveal">
+              <header><h4>独立项目</h4></header>
+              <dl>
+                <div><dt>有个学姐叫多多</dt><dd>为视频号撰写 40 余篇文案，独立完成 30 余条短视频的脚本与剪辑。</dd></div>
+                <div><dt><a href="#creator-account" data-view-target="projects" data-scroll-target="creator-account">茴香料 ↗</a></dt><dd>从零开始独立运营抖音 AI 漫画账号，负责选题、文案、分镜与 AI 制作，单期自然浏览量约 10 万。</dd></div>
+                <div><dt>科普动画与教学</dt><dd>独立制作并发布双语数学绘本动画，为青少年设计并讲授 AI 短片制作课程。</dd></div>
+              </dl>
+            </article>
+          </div>
+        </section>
 
-          <section class="resume-section">
-            <h3>代表奖项</h3>
-            <div class="resume-practice-list">
-              <article><span>2026</span><div><h4>中国好创意暨全国数字艺术设计大赛</h4><p>全国一等奖 · 《爱，AI，唉》</p></div></article>
-              <article><span>2026</span><div><h4>“挑战杯”中国大学生创业计划竞赛</h4><p>全国三等奖 · 江苏省特等奖</p></div></article>
-              <article><span>2024</span><div><h4>全国大学生广告艺术大赛</h4><p>全国三等奖</p></div></article>
-            </div>
-          </section>
-
-          <section class="resume-section resume-emotional-works">
-            <div class="resume-section-heading">
-              <h3>情绪叙事作品</h3>
-              <span>EMOTIONAL STORYTELLING</span>
-            </div>
-            <p class="resume-section-intro">我从生活中可感知的情绪与问题出发，把抽象感受转化为人物处境、叙事行动和具体影像。以下两部作品记录了这一创作方法。</p>
-            <div class="resume-video-grid">
-              <article class="resume-video-card">
-                <div class="resume-video-frame">
-                  <iframe src="https://player.bilibili.com/player.html?bvid=BV1894y1t7Wk&page=1&high_quality=1&danmaku=0" title="播放《也许，在她心中，我和这桶泡面没什么两样》" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-                </div>
-                <div class="resume-video-copy">
-                  <span>01 / EMOTIONAL SHORT</span>
-                  <h4>“也许，在她心中，我和这桶泡面没什么两样”</h4>
-                  <p>从日常物件与关系感受切入，将难以直说的情绪转化为具体情境与观看体验。</p>
-                  <a href="https://www.bilibili.com/video/BV1894y1t7Wk/" target="_blank" rel="noopener noreferrer">在 B 站打开 <b aria-hidden="true">↗</b></a>
-                </div>
-              </article>
-              <article class="resume-video-card">
-                <div class="resume-video-frame">
-                  <iframe src="https://player.bilibili.com/player.html?bvid=BV11v411F77c&page=1&high_quality=1&danmaku=0" title="播放《朋友，生活的意义是什么？》" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-                </div>
-                <div class="resume-video-copy">
-                  <span>02 / EMOTIONAL SHORT</span>
-                  <h4>“朋友，生活的意义是什么？”</h4>
-                  <p>从关于生活意义的提问出发，通过故事和视听节奏承载抽象命题与真实情绪。</p>
-                  <a href="https://www.bilibili.com/video/BV11v411F77c/" target="_blank" rel="noopener noreferrer">在 B 站打开 <b aria-hidden="true">↗</b></a>
-                </div>
-              </article>
-            </div>
-          </section>
-
-        </article>
+        <section class="cv-group reveal">
+          <h3>代表奖项<small>AWARDS</small></h3>
+          <div class="cv-content cv-awards">
+            <dl>
+              <div><dt>2026</dt><dd>中国好创意暨全国数字艺术设计大赛<strong>全国一等奖 · 《爱，AI，唉》</strong></dd></div>
+              <div><dt>2026</dt><dd>“挑战杯”中国大学生创业计划竞赛<strong>全国三等奖 · 江苏省特等奖</strong></dd></div>
+              <div><dt>2024</dt><dd>全国大学生广告艺术大赛<strong>全国三等奖</strong></dd></div>
+            </dl>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -416,7 +396,8 @@
   <dialog class="video-modal" aria-labelledby="modal-title">
     <button class="modal-close" type="button" aria-label="关闭视频">×</button>
     <div class="modal-frame">
-      <div class="modal-loading" aria-live="polite">正在加载高清影片…</div>
+      <div class="modal-loading" role="status">正在加载影片…</div>
+      <button class="film-retry" type="button" hidden>重新加载</button>
       <video controls playsinline preload="none"></video>
     </div>
     <div class="modal-meta">
